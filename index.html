@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quotient</title>
+<meta name="theme-color" content="#1240e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quotient">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE  : un livret de test psychotechnique, précis et calme.
+   IDEA   : la planche d'exercice imprimée + la feuille de réponses à bulles A B C D.
+   PICTURE: la planche blanche (matrice, dominos, suite) occupe le centre de l'écran.
+   COLOUR : bandeau cobalt, papier blanc, encre noire, zones bleu pâle ; nuit #0a0d18.
+   TYPE   : police système (hors ligne), chiffres tabulaires. LAYOUT : une colonne de 600px max. */
+:root{--bg:#fff;--ink:#0b0d14;--mute:#5d6475;--line:#e2e6f0;--zone:#eef2ff;--acc:#1240e0;--accink:#fff;--card:#fff;--ok:#0f7b55;--ko:#c62828;--okz:#e5f5ee;--koz:#fdecec;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d18;--ink:#e9ecf6;--mute:#98a1b7;--line:#232a41;--zone:#121a33;--acc:#7b97ff;--accink:#0a0d18;--card:#10162a;--ok:#3ccf97;--ko:#ff7b7b;--okz:#0f2a22;--koz:#2e1416;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a0d18;--ink:#e9ecf6;--mute:#98a1b7;--line:#232a41;--zone:#121a33;--acc:#7b97ff;--accink:#0a0d18;--card:#10162a;--ok:#3ccf97;--ko:#ff7b7b;--okz:#0f2a22;--koz:#2e1416;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+.strip{background:#1240e0;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+.strip .wrap{padding-bottom:0}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:36px;line-height:1.05;letter-spacing:-.02em}
+.brand span{opacity:.85;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .in{max-width:620px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar .t{flex:1;font-weight:650}
+.bar .t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:44px;height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.chrono{font-size:14px;color:var(--mute);white-space:nowrap}
+h2{font-size:20px;margin:28px 0 12px}
+.resume{margin-top:18px;display:block;width:100%;text-align:left;border:0;border-radius:18px;background:var(--zone);padding:18px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.resume b{font-size:22px;line-height:1.15}
+.resume small{color:var(--mute);font-size:14px;grid-column:1}
+.resume .go{grid-row:1/3;grid-column:2;width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-size:26px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.tile b{display:block;font-size:24px;line-height:1.1}
+.tile span{font-size:13px;color:var(--mute)}
+.lots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lot{aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.lot b{font-size:19px;line-height:1}
+.lot small{font-size:12px;color:var(--mute);white-space:nowrap}
+.lot.done{background:var(--zone)}
+.lot.cur{outline:2px solid var(--acc);outline-offset:-1px}
+.lot .lv{display:flex;gap:2px}.lot .lv i{width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.5}
+.lot .mini{position:absolute;left:6px;right:6px;bottom:5px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}.lot .mini i{display:block;height:100%;background:var(--acc)}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}
+.links{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;min-height:50px;padding:12px 18px;font-weight:650;background:var(--acc);color:var(--accink)}
+.btn.sec{background:var(--zone);color:var(--ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+/* question */
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px 4px 8px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--ink)}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cc)}
+.dots{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--mute)}
+.dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mute)}.dots i.on{background:var(--mute)}
+.qn{margin-left:auto;font-size:13px;color:var(--mute)}
+.prompt{font-size:18px;line-height:1.45;margin:4px 0 14px}
+.prompt p{margin:0 0 6px}
+.prompt ul{margin:6px 0 8px;padding-left:4px;list-style:none}
+.prompt li{padding:6px 10px;margin:4px 0;border-left:3px solid var(--line);background:var(--zone);border-radius:0 8px 8px 0}
+.prompt .concl{font-weight:650}
+.plate{background:#fff;color:#14161c;border:1px solid #d9dde7;border-radius:16px;padding:14px;margin:0 0 16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.plate svg{display:block}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid #14161c;max-width:330px;margin:0 auto;background:#fff}
+.matrix>div{aspect-ratio:1;border:1px solid #c9ced9}
+.matrix svg,.frame svg,.vopt svg{width:100%;height:100%}
+.row{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.frame{width:min(58px,14.5vw);aspect-ratio:1;border:1.5px solid #14161c;border-radius:6px;background:#fff}
+.q{border-style:dashed!important;display:grid;place-items:center;font-weight:700;font-size:26px;color:#1240e0;background:#f3f6ff!important}
+.box{min-width:42px;height:50px;padding:0 8px;border:1.5px solid #14161c;border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:650;background:#fff}
+.dom{width:min(40px,9.4vw);aspect-ratio:1/2}
+.tab{border-collapse:collapse;margin:0 auto;font-size:24px;font-weight:650}
+.tab td{border:1.5px solid #14161c;width:64px;height:54px;text-align:center}
+.eqs{font-size:23px;font-weight:600;text-align:center;line-height:1.9;letter-spacing:.02em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:54px;padding:10px 14px;font-size:17px;transition:border-color .15s,background .15s}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--mute)}
+@media (hover:hover){.opt:not([aria-disabled]):hover{border-color:var(--acc)}}
+.opt.ok{border-color:var(--ok);background:var(--okz)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:var(--koz)}.opt.ko .l{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt.dim .l,.opt.dim>span{opacity:.5}
+.opts.v3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.v4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts.v3 .opt,.opts.v4 .opt{flex-direction:column;padding:8px 6px 6px;gap:6px;align-items:center}
+.vopt{width:100%;max-width:96px;aspect-ratio:1;background:#fff;border:1px solid #d9dde7;border-radius:8px}
+.vopt.d{aspect-ratio:1/2;max-width:42px}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--zone);border:1.5px solid var(--acc)}
+.fb.ok{border-color:var(--ok);background:var(--okz)}.fb.ko{border-color:var(--ko);background:var(--koz)}
+.fb b{display:block;font-size:17px;margin-bottom:4px}
+.fb p{margin:0;line-height:1.5}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:18px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.dock .in{max-width:620px;margin:0 auto;display:flex;gap:10px}
+.dock .btn{flex:1}
+/* bilan & stats */
+.score{display:flex;align-items:flex-end;gap:16px;margin-top:20px;flex-wrap:wrap}
+.score .big{font-size:64px;font-weight:750;line-height:.9;letter-spacing:-.03em}
+.score .big small{font-size:28px;color:var(--mute);font-weight:600}
+.score .ap{font-size:20px;font-weight:650}
+.score .ap small{display:block;font-size:14px;color:var(--mute);font-weight:400}
+.squares{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:16px}
+.sq{aspect-ratio:1;border-radius:8px;border:0;font-size:13px;font-weight:700;color:#fff}
+.sq.ok{background:var(--ok)}.sq.ko{background:var(--ko)}.sq.na{background:var(--line);color:var(--mute)}
+.rows{display:grid;gap:10px}
+.rw{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.8em;gap:10px;align-items:center;font-size:14px}
+.rw .tr{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.rw .tr i{display:block;height:100%;border-radius:5px;background:var(--cc,var(--acc))}
+.rw .v{text-align:right;white-space:nowrap;color:var(--mute)}
+.rw .n{display:flex;align-items:center;gap:6px}.rw .n::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--cc,var(--acc))}
+.cols{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:1px solid var(--line);padding-top:8px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--acc);min-height:2px}
+.cols i.na{background:var(--line)}
+.colx{display:flex;gap:3px;font-size:10px;color:var(--mute)}.colx span{flex:1;text-align:center}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.45);display:grid;place-items:end center;padding:16px}
+.dlg .box2{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:100%;max-width:440px;margin-bottom:env(safe-area-inset-bottom)}
+.dlg h3{margin:0 0 6px;font-size:20px}
+.dlg p{margin:0 0 16px;color:var(--mute)}
+.dlg .acts{display:grid;gap:8px}
+@media (max-width:380px){.prompt{font-size:17px}.lots{gap:6px}.lot b{font-size:17px}.rw{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px">Chargement des questions…</div></div>
+<script src="questions.js"></script>
+<script>
+{
+const QS = window.QUESTIONS || [];
+const NLOT = 20, LOTS = Math.ceil(QS.length / NLOT);
+const CATS = {
+  suites:['Suites de nombres','#1f4fe0'], lettres:['Suites de lettres','#0f766e'], matrices:['Matrices','#c2410c'],
+  figures:['Séries de figures','#8a3b12'], dominos:['Dominos','#475569'], intrus:['Intrus','#be123c'],
+  analogies:['Analogies','#7e22ce'], deduction:['Déduction','#0369a1'], codage:['Codage','#4d7c0f'],
+  problemes:['Problèmes','#a16207'], calcul:['Calcul logique','#c026d3'], classements:['Classements','#57534e']
+};
+const KEY = 'quotient.v1';
+let mem = null;
+function load(){ try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){} return mem || {ans:{}, cur:null, streak:0, best:0}; }
+function save(){ mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load(); S.ans = S.ans || {};
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LET = 'ABCDEF';
+let view = {name:'home'}, tick = null, qStart = 0;
+
+/* ---------- données dérivées ---------- */
+const lotQs = L => QS.slice(L * NLOT, L * NLOT + NLOT);
+function lotInfo(L){
+  const qs = lotQs(L); let n = 0, ok = 0, ms = 0, d = 0;
+  for (const q of qs){ d += q.d; const a = S.ans[q.id]; if (a){ n++; ok += a[1]; ms += a[2] || 0; } }
+  return {n, ok, ms, total: qs.length, done: n === qs.length, lv: Math.round(d / qs.length)};
+}
+function nextLot(){
+  if (S.cur && !lotInfo(S.cur.lot).done) return S.cur.lot;
+  for (let L = 0; L < LOTS; L++) if (!lotInfo(L).done) return L;
+  return -1;
+}
+const fmtT = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}` : `${m}:${String(s % 60).padStart(2,'0')}`; };
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+function appre(p){ return p >= 90 ? 'Remarquable' : p >= 75 ? 'Très bien' : p >= 60 ? 'Bien' : p >= 45 ? 'Correct' : 'À retravailler'; }
+
+/* ---------- dessins SVG ---------- */
+const INK = '#14161c', GRIS = '#9aa1ad';
+const fillOf = f => f === 'noir' ? INK : f === 'gris' ? GRIS : '#fff';
+function pts(arr){ return arr.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+function poly(cx, cy, r, n, rot){ const a = []; for (let i = 0; i < n; i++){ const t = (rot + i * 360 / n) * Math.PI / 180; a.push([cx + r * Math.sin(t), cy - r * Math.cos(t)]); } return a; }
+function shape(s, cx, cy, r, f, rot){
+  const st = `fill="${fillOf(f)}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"`;
+  switch (s){
+    case 'cercle': return `<circle cx="${cx}" cy="${cy}" r="${r*.92}" ${st}/>`;
+    case 'carre': return `<rect x="${cx-r*.8}" y="${cy-r*.8}" width="${r*1.6}" height="${r*1.6}" ${st}/>`;
+    case 'triangle': return `<polygon points="${pts([[cx,cy-r],[cx+r*.98,cy+r*.72],[cx-r*.98,cy+r*.72]])}" ${st}/>`;
+    case 'losange': return `<polygon points="${pts([[cx,cy-r],[cx+r*.78,cy],[cx,cy+r],[cx-r*.78,cy]])}" ${st}/>`;
+    case 'hexagone': return `<polygon points="${pts(poly(cx,cy,r*.95,6,30))}" ${st}/>`;
+    case 'etoile': { const a = []; for (let i = 0; i < 10; i++){ const rr = i % 2 ? r * .45 : r * 1.02, t = i * 36 * Math.PI / 180; a.push([cx + rr * Math.sin(t), cy - rr * Math.cos(t) + r*.08]); } return `<polygon points="${pts(a)}" ${st}/>`; }
+    case 'fleche': { const P = [[0,-1],[.62,-.18],[.22,-.18],[.22,.95],[-.22,.95],[-.22,-.18],[-.62,-.18]].map(p => [cx + p[0]*r, cy + p[1]*r]);
+      return `<polygon points="${pts(P)}" ${st} transform="rotate(${rot||0} ${cx} ${cy})"/>`; }
+  }
+  return '';
+}
+const LAY = {1:[[50,50]],2:[[29,50],[71,50]],3:[[50,28],[28,70],[72,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[29,24],[71,24],[29,50],[71,50],[29,76],[71,76]]};
+const RAD = {1:27,2:17,3:16,4:15,5:12.5,6:11.5};
+const SEG = [[18,18,82,18],[18,82,82,82],[18,18,18,82],[82,18,82,82],[18,18,82,82],[82,18,18,82],[50,18,50,82],[18,50,82,50]];
+function cellSVG(c){
+  let s = '';
+  if (c.t === 'c'){
+    if (c.s === 'fleche') s = shape('fleche', 50, 50, 34, c.f, c.r);
+    else for (const p of LAY[c.n]) s += shape(c.s, p[0], p[1], RAD[c.n], c.f, 0);
+  } else if (c.t === 'l'){
+    for (const x of [18,50,82]) for (const y of [18,50,82]) s += `<circle cx="${x}" cy="${y}" r="2.2" fill="#c3c8d3"/>`;
+    for (const i of c.l){ const g = SEG[i]; s += `<line x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`; }
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+}
+function frameSVG(f){
+  let s = '';
+  if (f.t === 'arrow') s = shape('fleche', 50, 50, 36, f.f, f.a);
+  else if (f.t === 'grid'){
+    for (let i = 0; i < 9; i++){ const x = 11 + (i % 3) * 26.5, y = 11 + Math.floor(i / 3) * 26.5;
+      const fill = f.b.includes(i) ? INK : f.g.includes(i) ? GRIS : '#fff';
+      s += `<rect x="${x}" y="${y}" width="25" height="25" fill="${fill}" stroke="${INK}" stroke-width="2"/>`; }
+  } else if (f.t === 'poly') s = `<polygon points="${pts(poly(50, 52, 36, f.s, 0))}" fill="${fillOf(f.f)}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  else if (f.t === 'coin'){
+    const C = [[24,24],[76,24],[76,76],[24,76]];
+    s = `<rect x="12" y="12" width="76" height="76" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    s += `<circle cx="${C[f.b][0]}" cy="${C[f.b][1]}" r="10" fill="${INK}"/>`;
+    if (f.w !== null && f.w !== undefined) s += `<circle cx="${C[f.w][0]}" cy="${C[f.w][1]}" r="10" fill="#fff" stroke="${INK}" stroke-width="2.6"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+}
+const PIP = {0:[],1:[[25,25]],2:[[13,12],[37,38]],3:[[13,12],[25,25],[37,38]],4:[[13,12],[37,12],[13,38],[37,38]],5:[[13,12],[37,12],[25,25],[13,38],[37,38]],6:[[13,12],[37,12],[13,25],[37,25],[13,38],[37,38]]};
+function domSVG(d){
+  let s = `<rect x="2" y="2" width="46" height="96" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.4"/><line x1="8" y1="50" x2="42" y2="50" stroke="${INK}" stroke-width="2"/>`;
+  for (const p of PIP[d[0]]) s += `<circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="${INK}"/>`;
+  for (const p of PIP[d[1]]) s += `<circle cx="${p[0]}" cy="${p[1] + 50}" r="4.6" fill="${INK}"/>`;
+  return `<svg viewBox="0 0 50 100" aria-hidden="true">${s}</svg>`;
+}
+function plate(v){
+  if (!v) return '';
+  let h = '';
+  if (v.t === 'mat') h = `<div class="matrix">${v.cells.map(c => c ? `<div>${cellSVG(c)}</div>` : `<div class="q">?</div>`).join('')}</div>`;
+  else if (v.t === 'serie') h = `<div class="row">${v.frames.map(f => `<div class="frame">${frameSVG(f)}</div>`).join('')}<div class="frame q">?</div></div>`;
+  else if (v.t === 'dom') h = `<div class="row">${v.seq.map(d => `<div class="dom">${domSVG(d)}</div>`).join('')}<div class="dom frame q" style="border-radius:8px">?</div></div>`;
+  else if (v.t === 'suite') h = `<div class="row">${v.items.map(x => `<div class="box${x === '?' ? ' q' : ''}">${esc(x)}</div>`).join('')}</div>`;
+  else if (v.t === 'tab') h = `<table class="tab">${v.rows.map(r => `<tr>${r.map(x => `<td${x === '?' ? ' class="q"' : ''}>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  else if (v.t === 'eqs') h = `<div class="eqs">${v.lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
+  return `<div class="plate">${h}</div>`;
+}
+function optInner(q, o){
+  if (q.k !== 'v') return `<span>${esc(o)}</span>`;
+  if (q.v.t === 'mat') return `<div class="vopt">${cellSVG(o)}</div>`;
+  if (q.v.t === 'serie') return `<div class="vopt">${frameSVG(o)}</div>`;
+  if (q.v.t === 'dom') return `<div class="vopt d">${domSVG(o)}</div>`;
+  return esc(JSON.stringify(o));
+}
+function promptHTML(q){
+  const lines = q.q.split('\n'); let h = '', ul = false;
+  for (const l of lines){
+    if (l.startsWith('• ')){ if (!ul){ h += '<ul>'; ul = true; } h += `<li>${esc(l.slice(2))}</li>`; continue; }
+    if (ul){ h += '</ul>'; ul = false; }
+    h += `<p${l.startsWith('Conclusion') ? ' class="concl"' : ''}>${esc(l)}</p>`;
+  }
+  if (ul) h += '</ul>';
+  return h;
+}
+
+/* ---------- écrans ---------- */
+function stopTick(){ if (tick){ clearInterval(tick); tick = null; } }
+function render(){ stopTick(); window.scrollTo(0, 0); ({home, play, bilan, stats})[view.name](); }
+
+function home(){
+  const nl = nextLot();
+  let tot = 0, ok = 0, ms = 0, ld = 0;
+  for (let L = 0; L < LOTS; L++){ const i = lotInfo(L); tot += i.n; ok += i.ok; ms += i.ms; if (i.done) ld++; }
+  let res;
+  if (nl < 0) res = `<button class="resume" id="rs"><b>Tous les lots sont terminés</b><small>Voir vos statistiques</small><span class="go">→</span></button>`;
+  else {
+    const li = lotInfo(nl);
+    const pos = (S.cur && S.cur.lot === nl) ? S.cur.i : li.n;
+    res = `<button class="resume" id="rs"><b>${li.n || (S.cur && S.cur.lot === nl) ? 'Reprendre' : 'Commencer'} · Lot ${nl + 1}</b><small>Question ${Math.min(pos, NLOT - 1) + 1} sur ${NLOT} · ${li.n} répondue${li.n > 1 ? 's' : ''}</small><span class="go">▶</span></button>`;
+  }
+  const tiles = Array.from({length: LOTS}, (_, L) => {
+    const i = lotInfo(L), p = pct(i.ok, i.n);
+    let sub = '—';
+    if (i.done) sub = `${i.ok}/${i.total}`; else if (i.n) sub = `${i.n}/${i.total}`;
+    const col = i.done ? (p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--ink)' : 'var(--ko)') : 'var(--mute)';
+    return `<button class="lot${i.done ? ' done' : ''}${L === nl ? ' cur' : ''}" data-lot="${L}" aria-label="Lot ${L + 1}">
+      <span class="lv">${'<i></i>'.repeat(i.lv)}</span><b>${L + 1}</b><small style="color:${col}">${sub}</small>
+      ${!i.done && i.n ? `<span class="mini"><i style="width:${pct(i.n, i.total)}%"></i></span>` : ''}</button>`;
+  }).join('');
+  app.innerHTML = `
+  <header class="strip"><div class="wrap"><div class="brand"><h1>Quotient</h1><span>${QS.length} questions de logique · ${LOTS} lots de ${NLOT}</span></div></div></header>
+  <main class="wrap">
+    ${res}
+    <div class="tiles">
+      <div class="tile"><b>${tot}</b><span>répondues sur ${QS.length}</span></div>
+      <div class="tile"><b>${tot ? pct(ok, tot) + ' %' : '—'}</b><span>de réussite</span></div>
+      <div class="tile"><b>${ld}</b><span>lot${ld > 1 ? 's' : ''} terminé${ld > 1 ? 's' : ''}</span></div>
+    </div>
+    <h2>Les lots</h2>
+    <div class="lots">${tiles}</div>
+    <p class="legend">Les points indiquent la difficulté moyenne du lot (1 à 3) : les lots deviennent plus difficiles au fil du test.</p>
+    <div class="links"><button class="btn sec" id="st">Statistiques</button></div>
+    <p class="note">Inspiré des tests de QI : suites, matrices, dominos, déduction, codage… Chaque réponse est expliquée. Ce jeu n'est pas un test étalonné et ne donne pas de QI officiel. Votre progression est enregistrée sur cet appareil.</p>
+  </main>`;
+  app.querySelector('#rs').onclick = () => nl < 0 ? go({name:'stats'}) : openLot(nl);
+  app.querySelector('#st').onclick = () => go({name:'stats'});
+  app.querySelectorAll('.lot').forEach(b => b.onclick = () => lotMenu(+b.dataset.lot));
+}
+
+function lotMenu(L){
+  const i = lotInfo(L);
+  const acts = [];
+  if (i.done){ acts.push(['Voir le bilan', () => go({name:'bilan', lot:L})]); acts.push(['Recommencer ce lot', () => confirmReset(L), 'sec']); }
+  else if (i.n){ acts.push([`Continuer (${i.n}/${i.total})`, () => openLot(L)]); acts.push(['Recommencer ce lot', () => confirmReset(L), 'sec']); }
+  else acts.push(['Commencer', () => openLot(L)]);
+  dialog(`Lot ${L + 1}`, i.done ? `Score : ${i.ok}/${i.total} · ${fmtT(i.ms)}` : `${i.n} question${i.n > 1 ? 's' : ''} répondue${i.n > 1 ? 's' : ''} sur ${i.total} · difficulté ${i.lv}/3`, acts);
+}
+function confirmReset(L){
+  dialog(`Recommencer le lot ${L + 1} ?`, 'Vos réponses à ce lot seront effacées.', [['Oui, recommencer', () => { for (const q of lotQs(L)) delete S.ans[q.id]; S.cur = {lot:L, i:0}; save(); openLot(L); }], ['Annuler', null, 'sec']]);
+}
+function dialog(title, text, acts){
+  const d = document.createElement('div'); d.className = 'dlg';
+  d.innerHTML = `<div class="box2" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts">${acts.map((a, k) => `<button class="btn ${a[2] || ''}" data-k="${k}">${esc(a[0])}</button>`).join('')}<button class="btn ghost" data-k="x">Fermer</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || (b && b.dataset.k === 'x')){ d.remove(); return; } if (b){ d.remove(); const f = acts[+b.dataset.k][1]; if (f) f(); } };
+}
+function go(v){ view = v; render(); }
+
+function openLot(L){
+  const qs = lotQs(L), i = lotInfo(L);
+  if (i.done) return go({name:'bilan', lot:L});
+  let idx = (S.cur && S.cur.lot === L) ? S.cur.i : qs.findIndex(q => !S.ans[q.id]);
+  if (idx < 0 || idx >= qs.length) idx = qs.findIndex(q => !S.ans[q.id]);
+  go({name:'play', lot:L, i:idx, mode:'play'});
+}
+
+function play(){
+  const {lot:L, i, mode} = view, qs = lotQs(L);
+  const list = view.list || qs.map((_, k) => k);
+  const q = qs[i], a = mode === 'apercu' ? [q.a, 1, 0] : S.ans[q.id], answered = !!a;
+  if (mode === 'play'){ S.cur = {lot:L, i}; save(); }
+  const info = lotInfo(L), cat = CATS[q.c];
+  const nopt = q.o.length, vcls = q.k === 'v' ? (q.v.t === 'mat' ? ' v3' : ' v4') : '';
+  const pos = list.indexOf(i);
+  app.innerHTML = `
+  <div class="bar"><div class="in">
+    <button class="ib" id="hm" aria-label="Accueil">✕</button>
+    <div class="t">Lot ${L + 1} · ${mode === 'review' ? 'révision' : 'question ' + (i + 1) + '/' + NLOT}<small>${info.ok} bonne${info.ok > 1 ? 's' : ''} réponse${info.ok > 1 ? 's' : ''} sur ${info.n}</small></div>
+    <span class="chrono" id="ch">${mode === 'play' ? fmtT(info.ms) : ''}</span>
+  </div><div class="prog"><i style="width:${pct(info.n, NLOT)}%"></i></div></div>
+  <main class="wrap">
+    <div class="meta"><span class="chip" style="--cc:${cat[1]}">${cat[0]}</span><span class="dots" aria-label="Difficulté ${q.d} sur 3">${[1,2,3].map(k => `<i class="${k <= q.d ? 'on' : ''}"></i>`).join('')}</span><span class="qn">n° ${q.id}</span></div>
+    <div class="prompt">${promptHTML(q)}</div>
+    ${plate(q.v)}
+    <div class="opts${vcls}" role="group" aria-label="Réponses">${q.o.map((o, k) => {
+      let c = '';
+      if (answered){ if (k === q.a) c = ' ok'; else if (k === a[0]) c = ' ko'; else c = ' dim'; }
+      return `<button class="opt${c}" data-k="${k}" ${answered ? 'aria-disabled="true"' : ''} aria-label="Réponse ${LET[k]}"><span class="l">${LET[k]}</span>${optInner(q, o)}</button>`;
+    }).join('')}</div>
+    <div id="fb">${answered ? fbHTML(q, a) : ''}</div>
+  </main>
+  ${mode === 'apercu' ? '' : `<div class="dock"><div class="in" id="dock">${dockHTML(answered, mode, pos, list.length)}</div></div>`}`;
+  app.querySelector('#hm').onclick = () => mode === 'review' ? go({name:'bilan', lot:L}) : go({name:'home'});
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.k));
+  bindDock();
+  if (mode === 'play' && !answered){
+    qStart = Date.now();
+    const ch = app.querySelector('#ch');
+    tick = setInterval(() => { ch.textContent = fmtT(info.ms + Math.min(Date.now() - qStart, 600000)); }, 1000);
+  }
+}
+function fbHTML(q, a){
+  const ok = a[1] === 1;
+  return `<div class="fb ${ok ? 'ok' : 'ko'}" role="status"><b>${ok ? 'Bonne réponse' : `Mauvaise réponse — la bonne était ${LET[q.a]}`}</b><p>${esc(q.e)}</p></div>`;
+}
+function dockHTML(answered, mode, pos, n){
+  if (mode === 'apercu') return '';
+  if (mode === 'review') return `<button class="btn sec" id="pv" ${pos <= 0 ? 'disabled style="opacity:.4"' : ''}>← Précédente</button><button class="btn" id="nx">${pos >= n - 1 ? 'Retour au bilan' : 'Suivante →'}</button>`;
+  if (!answered) return `<button class="btn ghost" id="hm2">Pause</button>`;
+  return `<button class="btn" id="nx">Question suivante →</button>`;
+}
+function bindDock(){
+  const nx = app.querySelector('#nx'), pv = app.querySelector('#pv'), hm2 = app.querySelector('#hm2');
+  if (nx) nx.onclick = next;
+  if (pv) pv.onclick = prev;
+  if (hm2) hm2.onclick = () => go({name:'home'});
+}
+function choose(k){
+  const {lot:L, i, mode} = view; const q = lotQs(L)[i];
+  if (mode !== 'play' || S.ans[q.id]) return;
+  stopTick();
+  const ok = k === q.a ? 1 : 0, ms = Math.min(Date.now() - qStart, 600000);
+  S.ans[q.id] = [k, ok, ms];
+  S.streak = ok ? (S.streak || 0) + 1 : 0; S.best = Math.max(S.best || 0, S.streak);
+  save();
+  app.querySelectorAll('.opt').forEach(b => { const j = +b.dataset.k; b.classList.add(j === q.a ? 'ok' : j === k ? 'ko' : 'dim'); b.setAttribute('aria-disabled', 'true'); });
+  const info = lotInfo(L);
+  app.querySelector('.bar .t small').textContent = `${info.ok} bonne${info.ok > 1 ? 's' : ''} réponse${info.ok > 1 ? 's' : ''} sur ${info.n}`;
+  app.querySelector('.prog i').style.width = pct(info.n, NLOT) + '%';
+  app.querySelector('#ch').textContent = fmtT(info.ms);
+  const fb = app.querySelector('#fb'); fb.innerHTML = fbHTML(q, S.ans[q.id]);
+  app.querySelector('#dock').innerHTML = dockHTML(true, 'play');
+  bindDock();
+  setTimeout(() => fb.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest'}), 60);
+}
+function next(){
+  const {lot:L, i, mode} = view, qs = lotQs(L);
+  if (mode === 'review'){ const list = view.list, p = list.indexOf(i); if (p >= list.length - 1) return go({name:'bilan', lot:L}); return go({...view, i:list[p + 1]}); }
+  if (lotInfo(L).done){ S.cur = null; save(); return go({name:'bilan', lot:L}); }
+  let j = qs.findIndex((q, k) => k > i && !S.ans[q.id]); if (j < 0) j = qs.findIndex(q => !S.ans[q.id]);
+  go({name:'play', lot:L, i:j, mode:'play'});
+}
+function prev(){ const list = view.list, p = list.indexOf(view.i); if (p > 0) go({...view, i:list[p - 1]}); }
+
+function bilan(){
+  const L = view.lot, qs = lotQs(L), info = lotInfo(L), p = pct(info.ok, info.n);
+  const byCat = {};
+  for (const q of qs){ const a = S.ans[q.id]; if (!a) continue; const b = byCat[q.c] || (byCat[q.c] = [0, 0]); b[0] += a[1]; b[1]++; }
+  let gT = 0, gO = 0, gL = 0;
+  for (let k = 0; k < LOTS; k++){ const x = lotInfo(k); if (x.done && k !== L){ gT += x.n; gO += x.ok; gL++; } }
+  const wrong = qs.map((q, k) => k).filter(k => S.ans[qs[k].id] && !S.ans[qs[k].id][1]);
+  app.innerHTML = `
+  <div class="bar"><div class="in"><button class="ib" id="hm" aria-label="Accueil">✕</button><div class="t">Bilan du lot ${L + 1}<small>${info.done ? 'Lot terminé' : `${info.n}/${NLOT} questions répondues`}</small></div></div></div>
+  <main class="wrap">
+    <div class="score"><div class="big">${info.ok}<small>/${info.n}</small></div><div class="ap">${appre(p)}<small>${p} % de réussite · ${fmtT(info.ms)} au total · ${info.n ? fmtT(info.ms / info.n) : '—'} par question</small></div></div>
+    ${gL ? `<p class="note" style="margin-top:12px">Votre moyenne sur les ${gL} autre${gL > 1 ? 's' : ''} lot${gL > 1 ? 's' : ''} terminé${gL > 1 ? 's' : ''} : ${pct(gO, gT)} %.</p>` : ''}
+    <h2>Les 20 questions</h2>
+    <div class="squares">${qs.map((q, k) => { const a = S.ans[q.id]; return `<button class="sq ${a ? (a[1] ? 'ok' : 'ko') : 'na'}" data-k="${k}" aria-label="Question ${k + 1}">${k + 1}</button>`; }).join('')}</div>
+    <p class="legend">Touchez une case pour revoir la question et son explication.</p>
+    <h2>Par type de question</h2>
+    <div class="rows">${Object.entries(byCat).sort((a, b) => b[1][1] - a[1][1]).map(([c, v]) => `<div class="rw" style="--cc:${CATS[c][1]}"><span class="n">${CATS[c][0]}</span><span class="tr"><i style="width:${pct(v[0], v[1])}%"></i></span><span class="v">${v[0]}/${v[1]}</span></div>`).join('')}</div>
+  </main>
+  <div class="dock"><div class="in">${wrong.length ? `<button class="btn sec" id="rv">Revoir mes erreurs (${wrong.length})</button>` : ''}<button class="btn" id="nl">${L + 1 < LOTS ? (info.done ? 'Lot suivant →' : 'Continuer') : 'Accueil'}</button></div></div>`;
+  app.querySelector('#hm').onclick = () => go({name:'home'});
+  app.querySelectorAll('.sq').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!S.ans[qs[k].id]) return openLot(L); go({name:'play', lot:L, i:k, mode:'review', list: qs.map((q, j) => j).filter(j => S.ans[qs[j].id])}); });
+  const rv = app.querySelector('#rv'); if (rv) rv.onclick = () => go({name:'play', lot:L, i:wrong[0], mode:'review', list:wrong});
+  app.querySelector('#nl').onclick = () => { if (!info.done) return openLot(L); if (L + 1 < LOTS) openLot(L + 1); else go({name:'home'}); };
+}
+
+function stats(){
+  let tot = 0, ok = 0, ms = 0, ld = 0; const byCat = {}, byD = {1:[0,0], 2:[0,0], 3:[0,0]};
+  for (const q of QS){ const a = S.ans[q.id]; if (!a) continue; tot++; ok += a[1]; ms += a[2] || 0;
+    const b = byCat[q.c] || (byCat[q.c] = [0, 0]); b[0] += a[1]; b[1]++; byD[q.d][0] += a[1]; byD[q.d][1]++; }
+  const lots = Array.from({length: LOTS}, (_, L) => lotInfo(L));
+  let best = -1; lots.forEach((x, L) => { if (x.done && (best < 0 || x.ok > lots[best].ok)) best = L; });
+  ld = lots.filter(x => x.done).length;
+  const DN = {1:'Facile', 2:'Moyen', 3:'Difficile'};
+  app.innerHTML = `
+  <div class="bar"><div class="in"><button class="ib" id="hm" aria-label="Accueil">✕</button><div class="t">Statistiques<small>${tot} réponse${tot > 1 ? 's' : ''} sur ${QS.length}</small></div></div></div>
+  <main class="wrap">
+    <div class="tiles">
+      <div class="tile"><b>${tot ? pct(ok, tot) + ' %' : '—'}</b><span>de réussite</span></div>
+      <div class="tile"><b>${tot ? fmtT(ms / tot) : '—'}</b><span>par question</span></div>
+      <div class="tile"><b>${S.best || 0}</b><span>meilleure série</span></div>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="tile"><b>${ld}/${LOTS}</b><span>lots terminés</span></div>
+      <div class="tile"><b>${best >= 0 ? `Lot ${best + 1}` : '—'}</b><span>${best >= 0 ? `meilleur score : ${lots[best].ok}/20` : 'meilleur lot'}</span></div>
+    </div>
+    <h2>Score par lot</h2>
+    <div class="cols">${lots.map((x, L) => `<div title="Lot ${L + 1}"><i class="${x.n ? '' : 'na'}" style="height:${x.n ? Math.max(3, pct(x.ok, NLOT)) : 2}%;${x.n && !x.done ? 'opacity:.45' : ''}"></i></div>`).join('')}</div>
+    <div class="colx">${lots.map((x, L) => `<span>${(L + 1) % 5 === 0 || L === 0 ? L + 1 : ''}</span>`).join('')}</div>
+    <p class="legend">Hauteur = bonnes réponses sur 20. Barres pâles : lots en cours.</p>
+    <h2>Par type de question</h2>
+    <div class="rows">${Object.keys(CATS).map(c => { const v = byCat[c] || [0, 0]; return `<div class="rw" style="--cc:${CATS[c][1]}"><span class="n">${CATS[c][0]}</span><span class="tr"><i style="width:${pct(v[0], v[1])}%"></i></span><span class="v">${v[1] ? pct(v[0], v[1]) + ' %' : '—'}</span></div>`; }).join('')}</div>
+    <h2>Par difficulté</h2>
+    <div class="rows">${[1,2,3].map(d => { const v = byD[d]; return `<div class="rw"><span class="n">${DN[d]}</span><span class="tr"><i style="width:${pct(v[0], v[1])}%"></i></span><span class="v">${v[1] ? pct(v[0], v[1]) + ' %' : '—'}</span></div>`; }).join('')}</div>
+    <div class="links"><button class="btn ghost" id="rz">Tout effacer</button></div>
+  </main>`;
+  app.querySelector('#hm').onclick = () => go({name:'home'});
+  app.querySelector('#rz').onclick = () => dialog('Tout effacer ?', 'Toutes vos réponses et statistiques seront supprimées de cet appareil.', [['Oui, tout effacer', () => { S = {ans:{}, cur:null, streak:0, best:0}; save(); go({name:'home'}); }], ['Annuler', null, 'sec']]);
+}
+
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.dlg')) return;
+  if (view.name !== 'play') return;
+  const k = e.key.toUpperCase(), j = LET.indexOf(k), n = '123456'.indexOf(k);
+  if (j >= 0 || n >= 0){ const idx = j >= 0 ? j : n; const q = lotQs(view.lot)[view.i]; if (idx < q.o.length) choose(idx); }
+  else if (e.key === 'Enter' || e.key === 'ArrowRight'){ const nx = app.querySelector('#nx'); if (nx) nx.click(); }
+  else if (e.key === 'ArrowLeft'){ const pv = app.querySelector('#pv'); if (pv) pv.click(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+
+const hq = location.hash.match(/^#q(\d+)$/);
+if (hq && QS[+hq[1] - 1]){ const n = +hq[1] - 1; view = {name:'play', lot: Math.floor(n / NLOT), i: n % NLOT, mode:'apercu', list:[n % NLOT]}; }
+if (!QS.length) app.innerHTML = '<div class="wrap" style="padding-top:40px">Le fichier questions.js est introuvable : placez-le à côté de index.html.</div>';
+else render();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:'){
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){}
+}
+}
+</script>
+</body>
+</html>
